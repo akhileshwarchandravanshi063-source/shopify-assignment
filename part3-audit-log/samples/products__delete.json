@@ -1,0 +1,13 @@
+{
+  "headers": {
+    "X-Shopify-Topic": "products/delete",
+    "X-Shopify-Shop-Domain": "demo-apparel-in.myshopify.com",
+    "X-Shopify-Hmac-Sha256": "<redacted>",
+    "X-Shopify-Webhook-Id": "<uuid>",
+    "X-Shopify-Event-Id": "<uuid>",
+    "X-Shopify-API-Version": "2026-10"
+  },
+  "body": {
+    "id": 8801
+  }
+}

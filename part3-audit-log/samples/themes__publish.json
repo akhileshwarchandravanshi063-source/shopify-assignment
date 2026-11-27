@@ -1,0 +1,20 @@
+{
+  "headers": {
+    "X-Shopify-Topic": "themes/publish",
+    "X-Shopify-Shop-Domain": "demo-apparel-in.myshopify.com",
+    "X-Shopify-Hmac-Sha256": "<redacted>",
+    "X-Shopify-Webhook-Id": "<uuid>",
+    "X-Shopify-Event-Id": "<uuid>",
+    "X-Shopify-API-Version": "2026-10"
+  },
+  "body": {
+    "id": 140001,
+    "admin_graphql_api_id": "gid://shopify/OnlineStoreTheme/140001",
+    "name": "Dawn – Festive",
+    "role": "main",
+    "previewable": true,
+    "processing": false,
+    "created_at": "2026-11-27T05:07:45+05:30",
+    "updated_at": "2026-11-27T19:27:45+05:30"
+  }
+}

@@ -1,0 +1,51 @@
+# Example: deploy a theme from GitHub Actions and record it in the master audit log.
+# Secrets used (set in the repo's Actions secrets, never committed):
+#   SHOPIFY_CLI_THEME_TOKEN, AUDIT_LOG_URL, AUDIT_LOG_CI_SECRET
+name: Deploy theme
+on:
+  push:
+    branches: [main]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      STORE: your-dev-store.myshopify.com
+      THEME_ID: "140001"
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g @shopify/cli
+      - name: Push theme
+        id: push
+        run: shopify theme push --store "$STORE" --theme "$THEME_ID" --allow-live --json > push.json
+        env:
+          SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOPIFY_CLI_THEME_TOKEN }}
+      - name: Record deployment in audit log
+        if: always()
+        env:
+          AUDIT_LOG_URL: ${{ secrets.AUDIT_LOG_URL }}
+          AUDIT_LOG_CI_SECRET: ${{ secrets.AUDIT_LOG_CI_SECRET }}
+          STATUS: ${{ steps.push.outcome == 'success' && 'success' || 'failure' }}
+        run: |
+          FILES=$(git diff --name-only HEAD~1 HEAD | jq -R . | jq -s .)
+          BODY=$(jq -n \
+            --arg id "gha-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --arg store "$STORE" --arg theme "$THEME_ID" --arg status "$STATUS" \
+            --arg repo "${{ github.repository }}" --arg branch "${{ github.ref_name }}" \
+            --arg sha "${{ github.sha }}" --arg msg "$(git log -1 --pretty=%s)" \
+            --arg author "$(git log -1 --pretty=%an)" --arg actor "${{ github.actor }}" \
+            --arg run "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --argjson files "$FILES" \
+            '{deployment_id:$id, store_domain:$store, theme_id:$theme, environment:"production", status:$status,
+              repository:$repo, branch:$branch,
+              commit:{sha:$sha, message:$msg, author_name:$author},
+              triggered_by:{login:$actor},
+              pipeline:{provider:"GitHub Actions", run_id:"${{ github.run_id }}", run_url:$run},
+              files_changed:$files, deployed_at:(now|todate)}')
+          SIG="sha256=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$AUDIT_LOG_CI_SECRET" | awk '{print $2}')"
+          curl -fsS -X POST "$AUDIT_LOG_URL/api/webhooks/ci" \
+            -H "content-type: application/json" -H "x-hub-signature-256: $SIG" \
+            -H "x-delivery-id: gha-${{ github.run_id }}-${{ github.run_attempt }}" \
+            --data "$BODY"

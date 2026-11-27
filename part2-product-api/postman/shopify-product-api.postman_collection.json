@@ -1,0 +1,762 @@
+{
+  "info": {
+    "name": "Shopify Product API (Part 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Admin GraphQL API 2026-10. Set baseUrl, apiKey (if API_KEY is set) and webhookSecret (same as SHOPIFY_WEBHOOK_SECRET) in the collection variables. Run requests top-to-bottom: create saves productId/variantId for later requests."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    },
+    {
+      "key": "webhookSecret",
+      "value": "replace-with-your-client-secret"
+    },
+    {
+      "key": "shopDomain",
+      "value": "your-dev-store.myshopify.com"
+    },
+    {
+      "key": "productId",
+      "value": ""
+    },
+    {
+      "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "variantId2",
+      "value": ""
+    },
+    {
+      "key": "nextCursor",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create product with 2 variants + inventory",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('productId', b.data.legacyId);",
+                  "pm.collectionVariables.set('variantId', b.data.variants[0].id);",
+                  "pm.collectionVariables.set('variantId2', b.data.variants[1].id);",
+                  "pm.test('inventory set through inventory mutations', () => pm.expect(b.completedSteps.join(' ')).to.include('inventorySetQuantities'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Tee\",\n  \"description\": \"<p>Soft cotton tee</p>\",\n  \"vendor\": \"Acme\",\n  \"productType\": \"Shirts\",\n  \"tags\": [\n    \"postman\",\n    \"summer\"\n  ],\n  \"status\": \"DRAFT\",\n  \"variants\": [\n    {\n      \"options\": {\n        \"Size\": \"S\"\n      },\n      \"price\": \"499.00\",\n      \"compareAtPrice\": \"599.00\",\n      \"sku\": \"PM-TEE-S\",\n      \"inventoryQuantity\": 10\n    },\n    {\n      \"options\": {\n        \"Size\": \"M\"\n      },\n      \"price\": \"499.00\",\n      \"sku\": \"PM-TEE-M\",\n      \"inventoryQuantity\": 4\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create simple product (single default variant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Mug\",\n  \"vendor\": \"Acme\",\n  \"productType\": \"Mugs\",\n  \"tags\": \"kitchen, postman\",\n  \"variants\": [\n    {\n      \"price\": \"250.00\",\n      \"sku\": \"PM-MUG\",\n      \"inventoryQuantity\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List products (active+draft, 5 per page)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('nextCursor', b.pageInfo.nextCursor || '');",
+                  "pm.test('has pageInfo', () => pm.expect(b.pageInfo).to.have.property('hasNextPage'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?limit=5&status=active,draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "status",
+                  "value": "active,draft"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List products – next page",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?limit=5&status=active,draft&after={{nextCursor}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "status",
+                  "value": "active,draft"
+                },
+                {
+                  "key": "after",
+                  "value": "{{nextCursor}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List products – search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?q=Postman&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Postman"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get product",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update fields, price, status, inventory (set + adjust)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('used adjust', () => pm.expect(pm.response.json().completedSteps.join(' ')).to.include('inventoryAdjustQuantities'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Tee (updated)\",\n  \"status\": \"ACTIVE\",\n  \"tags\": [\n    \"postman\",\n    \"updated\"\n  ],\n  \"variants\": [\n    {\n      \"id\": \"{{variantId}}\",\n      \"price\": \"449.00\",\n      \"compareAtPrice\": \"599.00\"\n    }\n  ],\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 25\n    },\n    {\n      \"variantId\": \"{{variantId2}}\",\n      \"delta\": -1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update inventory with compare-and-swap (expect 422 if stale)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 30,\n      \"expectedQuantity\": 999\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "expectedQuantity is sent as changeFromQuantity. A mismatch is rejected by Shopify and returned as 422."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Validation & errors",
+      "item": [
+        {
+          "name": "400 – missing title / bad price",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"variants\": [\n    {\n      \"price\": \"abc\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 – both quantity and delta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/{{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "{{productId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"inventory\": [\n    {\n      \"variantId\": \"{{variantId}}\",\n      \"quantity\": 1,\n      \"delta\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 – unknown product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "1"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"nope\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 – invalid limit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?limit=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1000"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "products/update – signed (send twice: 2nd is duplicate)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Body is fixed per run so the second send is a true duplicate of the same delivery id.",
+                  "if (!pm.collectionVariables.get('webhookId')) pm.collectionVariables.set('webhookId', pm.variables.replaceIn('{{$guid}}'));",
+                  "const body = JSON.stringify({ id: 7000000001, admin_graphql_api_id: 'gid://shopify/Product/7000000001', title: 'Postman webhook tee', status: 'active', updated_at: '2026-11-27T10:00:00Z', variants: [{ id: 1, price: '499.00' }] });",
+                  "pm.request.body.raw = body;",
+                  "const hmac = CryptoJS.HmacSHA256(body, pm.collectionVariables.get('webhookSecret')).toString(CryptoJS.enc.Base64);",
+                  "pm.request.headers.upsert({ key: 'X-Shopify-Hmac-Sha256', value: hmac });",
+                  "pm.request.headers.upsert({ key: 'X-Shopify-Webhook-Id', value: pm.collectionVariables.get('webhookId') });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 (first: duplicate=false, then true)', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Shopify-Topic",
+                "value": "products/update"
+              },
+              {
+                "key": "X-Shopify-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "X-Shopify-API-Version",
+                "value": "2026-10"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/products-update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "products-update"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "products/update – bad HMAC (expect 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Shopify-Topic",
+                "value": "products/update"
+              },
+              {
+                "key": "X-Shopify-Shop-Domain",
+                "value": "{{shopDomain}}"
+              },
+              {
+                "key": "X-Shopify-Webhook-Id",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Shopify-Hmac-Sha256",
+                "value": "dGhpcyBpcyBub3QgYSB2YWxpZCBzaWduYXR1cmUhIQ=="
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/products-update",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "products-update"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"id\":1,\"admin_graphql_api_id\":\"gid://shopify/Product/1\",\"title\":\"x\",\"updated_at\":\"2026-11-27T10:00:00Z\"}"
+            }
+          }
+        },
+        {
+          "name": "List recorded webhook events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/events?limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "headers": {
+    "X-Shopify-Topic": "themes/update",
+    "X-Shopify-Shop-Domain": "demo-home-goods.myshopify.com",
+    "X-Shopify-Hmac-Sha256": "<redacted>",
+    "X-Shopify-Webhook-Id": "<uuid>",
+    "X-Shopify-Event-Id": "<uuid>",
+    "X-Shopify-API-Version": "2026-10"
+  },
+  "body": {
+    "id": 150002,
+    "admin_graphql_api_id": "gid://shopify/OnlineStoreTheme/150002",
+    "name": "Horizon – staging",
+    "role": "unpublished",
+    "previewable": true,
+    "processing": false,
+    "created_at": "2026-11-26T00:17:45-05:00",
+    "updated_at": "2026-11-27T09:32:45-05:00"
+  }
+}

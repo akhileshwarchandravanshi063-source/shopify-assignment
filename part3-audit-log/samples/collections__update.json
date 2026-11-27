@@ -1,0 +1,22 @@
+{
+  "headers": {
+    "X-Shopify-Topic": "collections/update",
+    "X-Shopify-Shop-Domain": "demo-apparel-in.myshopify.com",
+    "X-Shopify-Hmac-Sha256": "<redacted>",
+    "X-Shopify-Webhook-Id": "<uuid>",
+    "X-Shopify-Event-Id": "<uuid>",
+    "X-Shopify-API-Version": "2026-10"
+  },
+  "body": {
+    "id": 5501,
+    "admin_graphql_api_id": "gid://shopify/Collection/5501",
+    "handle": "summer-2026",
+    "title": "Summer Edit 2026",
+    "updated_at": "2026-11-27T17:37:45+05:30",
+    "body_html": "<p>Light layers for warm days.</p>",
+    "published_at": "2026-11-27T17:07:45+05:30",
+    "sort_order": "created-desc",
+    "template_suffix": null,
+    "published_scope": "web"
+  }
+}

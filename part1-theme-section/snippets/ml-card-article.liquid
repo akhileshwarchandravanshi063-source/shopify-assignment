@@ -1,0 +1,49 @@
+{%- comment -%}
+  Blog article card for sections/multipurpose-listing.liquid
+  Params: article (required), lazy (bool), sizes (string), show_description (bool)
+  Excerpt fallback: article.excerpt -> start of article.content.
+  Articles without a featured image render as a text card (no placeholder art),
+  which reads better for editorial content than a generic illustration.
+{%- endcomment -%}
+{%- liquid
+  assign image = article.image
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  if article.excerpt != blank
+    assign excerpt = article.excerpt | strip_html | strip_newlines | truncatewords: 24
+  else
+    assign excerpt = article.content | strip_html | strip_newlines | truncatewords: 24
+  endif
+-%}
+<article class="ml-card ml-card--article{% if image == blank %} ml-card--no-media{% endif %}">
+  {%- if image != blank -%}
+    <div class="ml-card__media ml-card__media--landscape">
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '240, 360, 480, 640, 800, 1000, 1200',
+          sizes: sizes,
+          loading: loading,
+          alt: image.alt | default: article.title,
+          class: 'ml-card__img'
+      }}
+    </div>
+  {%- endif -%}
+  <div class="ml-card__body">
+    {%- if article.published_at != blank -%}
+      <p class="ml-card__eyebrow">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- endif -%}
+    <h3 class="ml-card__title">
+      <a class="ml-card__link" href="{{ article.url }}">{{ article.title | escape }}</a>
+    </h3>
+    {%- if show_description and excerpt != blank -%}
+      <p class="ml-card__text">{{ excerpt | escape }}</p>
+    {%- endif -%}
+    {%- if article.author != blank -%}
+      <p class="ml-card__meta">By {{ article.author | escape }}</p>
+    {%- endif -%}
+  </div>
+</article>

@@ -1,0 +1,47 @@
+{%- comment -%}
+  Collection card for sections/multipurpose-listing.liquid
+  Params: collection (required), lazy (bool), sizes (string), show_description (bool)
+  Metafield used: collection.metafields.custom.tagline (single_line_text_field) –
+  preferred over the long HTML description when present.
+  Image fallback chain: collection image -> first product's featured image -> placeholder.
+{%- endcomment -%}
+{%- liquid
+  assign image = collection.featured_image | default: collection.products.first.featured_image
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  assign tagline = collection.metafields.custom.tagline.value
+  if tagline != blank
+    assign description = tagline
+  else
+    assign description = collection.description | strip_html | strip_newlines | truncatewords: 18
+  endif
+-%}
+<article class="ml-card ml-card--collection">
+  <div class="ml-card__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '240, 360, 480, 640, 800, 1000, 1200',
+          sizes: sizes,
+          loading: loading,
+          alt: image.alt | default: collection.title,
+          class: 'ml-card__img'
+      }}
+    {%- else -%}
+      {{ 'collection-1' | placeholder_svg_tag: 'ml-card__placeholder' }}
+    {%- endif -%}
+  </div>
+  <div class="ml-card__body">
+    <h3 class="ml-card__title">
+      <a class="ml-card__link" href="{{ collection.url }}">{{ collection.title | escape }}</a>
+    </h3>
+    {%- if show_description and description != blank -%}
+      <p class="ml-card__text">{{ description | escape }}</p>
+    {%- endif -%}
+    <p class="ml-card__meta">{{ collection.all_products_count }} {{ collection.all_products_count | pluralize: 'product', 'products' }}</p>
+  </div>
+</article>

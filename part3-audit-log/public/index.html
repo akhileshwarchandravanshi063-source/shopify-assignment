@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Master Activity Log · Shopify stores</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l7 7-7 7-7-7z%22 fill=%22%230b6e4f%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <form id="login-form" class="login__card">
+      <h1>Master Activity Log</h1>
+      <p>Sign in with your API key. Access is limited to the stores granted to your key.</p>
+      <label for="api-key">API key</label>
+      <input id="api-key" type="password" autocomplete="off" required>
+      <button type="submit">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">◆</span>
+      <span>Master Activity Log</span>
+      <span class="muted">· all times IST (UTC+05:30)</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="activity" aria-selected="true">Activity</button>
+      <button role="tab" data-tab="stores" aria-selected="false">Stores</button>
+      <button role="tab" data-tab="deliveries" aria-selected="false" data-admin>Deliveries &amp; DLQ</button>
+    </nav>
+    <div class="topbar__right">
+      <span id="live" class="live" title="Live updates via Server-Sent Events">● live</span>
+      <span id="whoami" class="muted"></span>
+      <button id="logout" class="link">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ACTIVITY -->
+    <section id="tab-activity" class="tab">
+      <div class="cards" id="summary"></div>
+
+      <form id="filters" class="filters" autocomplete="off">
+        <label>Store<select name="store_id"><option value="">All stores</option></select></label>
+        <label>From (IST)<input type="datetime-local" name="from"></label>
+        <label>To (IST)<input type="datetime-local" name="to"></label>
+        <label>Category<select name="category"><option value="">All</option></select></label>
+        <label>Action<select name="action"><option value="">All</option></select></label>
+        <label>Actor type<select name="actor_type"><option value="">All</option></select></label>
+        <label class="grow">Search<input type="search" name="q" placeholder="Resource name, ID or description"></label>
+        <div class="filters__buttons">
+          <button type="submit">Apply</button>
+          <button type="button" id="reset" class="secondary">Reset</button>
+          <button type="button" id="export" class="secondary">Export CSV</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table class="grid" aria-describedby="result-count">
+          <thead>
+            <tr>
+              <th scope="col">Event time (IST)</th>
+              <th scope="col">Store</th>
+              <th scope="col">Category</th>
+              <th scope="col">Action</th>
+              <th scope="col">Resource</th>
+              <th scope="col">Description</th>
+              <th scope="col">Actor</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="result-count" class="muted"></span>
+        <div>
+          <button id="prev" class="secondary" disabled>← Newer</button>
+          <button id="next" class="secondary" disabled>Older →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORES -->
+    <section id="tab-stores" class="tab" hidden>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>Store</th><th>Domain</th><th>Status</th><th>Auth</th><th>Credentials</th><th>Webhooks</th><th>Connected (IST)</th><th>Last event (IST)</th></tr></thead>
+          <tbody id="store-rows"></tbody>
+        </table>
+      </div>
+      <p class="muted small" id="scope-note"></p>
+    </section>
+
+    <!-- DELIVERIES -->
+    <section id="tab-deliveries" class="tab" hidden>
+      <div class="cards" id="delivery-counts"></div>
+      <div class="filters">
+        <label>Status<select id="delivery-status">
+          <option value="">All</option><option value="dead" selected>dead (DLQ)</option><option value="retry">retry</option>
+          <option value="queued">queued</option><option value="processed">processed</option><option value="duplicate">duplicate</option>
+        </select></label>
+      </div>
+      <div class="table-wrap">
+        <table class="grid">
+          <thead><tr><th>#</th><th>Received (IST)</th><th>Store</th><th>Topic</th><th>Status</th><th>Attempts</th><th>Last error</th><th></th></tr></thead>
+          <tbody id="delivery-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <aside id="drawer" class="drawer" hidden aria-labelledby="drawer-title" role="dialog" aria-modal="true">
+    <div class="drawer__panel">
+      <header class="drawer__head">
+        <h2 id="drawer-title">Activity</h2>
+        <button id="drawer-close" class="link" aria-label="Close details">✕</button>
+      </header>
+      <div id="drawer-body"></div>
+    </div>
+  </aside>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

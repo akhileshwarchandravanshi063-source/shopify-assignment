@@ -1,0 +1,40 @@
+{
+  "headers": {
+    "X-Hub-Signature-256": "sha256=<redacted>",
+    "X-Delivery-Id": "<id>"
+  },
+  "body": {
+    "deployment_id": "gha-1795790265970",
+    "store_domain": "demo-apparel-in.myshopify.com",
+    "theme_id": 140001,
+    "theme_name": "Dawn – Festive",
+    "theme_role": "main",
+    "environment": "production",
+    "status": "success",
+    "repository": "acme/storefront-theme",
+    "branch": "main",
+    "commit": {
+      "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "message": "feat(listing): add multipurpose listing section",
+      "author_name": "<author>",
+      "author_login": "<login>",
+      "url": "https://github.com/acme/storefront-theme/commit/a1b2c3d"
+    },
+    "triggered_by": {
+      "login": "<login>",
+      "name": "<name>"
+    },
+    "pipeline": {
+      "provider": "GitHub Actions",
+      "run_id": "987654321",
+      "run_url": "https://github.com/acme/storefront-theme/actions/runs/987654321"
+    },
+    "files_changed": [
+      "sections/multipurpose-listing.liquid",
+      "snippets/ml-card-product.liquid",
+      "assets/section-multipurpose-listing.css",
+      "assets/section-multipurpose-listing.js"
+    ],
+    "deployed_at": "2026-11-27T14:07:45.970Z"
+  }
+}

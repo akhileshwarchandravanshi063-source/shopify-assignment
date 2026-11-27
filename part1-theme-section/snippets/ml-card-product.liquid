@@ -1,0 +1,66 @@
+{%- comment -%}
+  Product card for sections/multipurpose-listing.liquid
+  Params: product (required), lazy (bool), sizes (string), show_vendor (bool), show_metafield (bool)
+  Metafield used: product.metafields.custom.material (single_line_text_field)
+{%- endcomment -%}
+{%- liquid
+  assign image = product.featured_media.preview_image | default: product.featured_image
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+  assign material = product.metafields.custom.material.value
+-%}
+<article class="ml-card ml-card--product{% if product.available == false %} ml-card--sold-out{% endif %}">
+  <div class="ml-card__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '240, 360, 480, 640, 800, 1000, 1200',
+          sizes: sizes,
+          loading: loading,
+          fetchpriority: 'auto',
+          alt: image.alt | default: product.title,
+          class: 'ml-card__img'
+      }}
+    {%- else -%}
+      {{ 'product-apparel-1' | placeholder_svg_tag: 'ml-card__placeholder' }}
+    {%- endif -%}
+    {%- if product.available == false -%}
+      <span class="ml-card__badge">Sold out</span>
+    {%- elsif on_sale -%}
+      <span class="ml-card__badge ml-card__badge--sale">Sale</span>
+    {%- endif -%}
+  </div>
+  <div class="ml-card__body">
+    {%- if show_vendor and product.vendor != blank -%}
+      <p class="ml-card__eyebrow">{{ product.vendor | escape }}</p>
+    {%- endif -%}
+    <h3 class="ml-card__title">
+      <a class="ml-card__link" href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    {%- if show_metafield and material != blank -%}
+      <p class="ml-card__meta">{{ material | escape }}</p>
+    {%- endif -%}
+    <div class="ml-card__price">
+      {%- if on_sale -%}
+        <span class="ml__visually-hidden">Sale price</span>
+        <span class="ml-card__price-current ml-card__price-current--sale">
+          {%- if product.price_varies -%}From {% endif -%}{{ product.price | money }}
+        </span>
+        <span class="ml__visually-hidden">Regular price</span>
+        <s class="ml-card__price-compare">{{ product.compare_at_price | money }}</s>
+      {%- else -%}
+        <span class="ml-card__price-current">
+          {%- if product.price_varies -%}From {% endif -%}{{ product.price | money }}
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

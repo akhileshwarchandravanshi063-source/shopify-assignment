@@ -1,0 +1,56 @@
+{
+  "sections": {
+    "products_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "products",
+        "product_source": "collection",
+        "product_collection": "frontpage",
+        "heading": "New arrivals",
+        "max_items": 10,
+        "items_per_row_desktop": 4,
+        "mobile_items_per_view": "1.25",
+        "enable_slider": true,
+        "show_arrows": true,
+        "show_view_all": true
+      }
+    },
+    "collections_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "collections",
+        "heading": "Shop by collection",
+        "items_per_row_desktop": 3,
+        "color_background": "#f3efe7",
+        "enable_slider": true
+      }
+    },
+    "articles_listing": {
+      "type": "multipurpose-listing",
+      "settings": {
+        "content_type": "articles",
+        "blog": "news",
+        "heading": "From the journal",
+        "items_per_row_desktop": 3,
+        "enable_slider": false
+      }
+    },
+    "pages_listing": {
+      "type": "multipurpose-listing",
+      "blocks": {
+        "page_about": { "type": "page", "settings": { "page": "about-us" } },
+        "page_contact": { "type": "page", "settings": { "page": "contact" } },
+        "page_shipping": { "type": "page", "settings": { "page": "shipping-policy" } }
+      },
+      "block_order": ["page_about", "page_contact", "page_shipping"],
+      "settings": {
+        "content_type": "pages",
+        "heading": "Good to know",
+        "items_per_row_desktop": 3,
+        "cta_text": "Contact us",
+        "cta_url": "/pages/contact"
+      }
+    }
+  },
+  "order": ["products_listing", "collections_listing", "articles_listing", "pages_listing"]
+}

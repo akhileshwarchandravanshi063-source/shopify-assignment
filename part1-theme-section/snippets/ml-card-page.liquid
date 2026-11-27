@@ -1,0 +1,52 @@
+{%- comment -%}
+  Page card for sections/multipurpose-listing.liquid
+  Params: page (required), block (the "page" block), lazy, sizes, show_description
+
+  Shopify pages have no native featured image. Image resolution order:
+    1. block image override (image_picker)
+    2. page.metafields.custom.featured_image (file_reference, optional definition)
+    3. no image -> text-only card
+  Description resolution order:
+    1. block description override
+    2. page.metafields.custom.excerpt (multi_line_text_field, optional definition)
+    3. first ~22 words of page.content
+{%- endcomment -%}
+{%- liquid
+  assign image = block.settings.image | default: page.metafields.custom.featured_image.value
+  assign loading = 'lazy'
+  if lazy == false
+    assign loading = 'eager'
+  endif
+  if block.settings.description != blank
+    assign description = block.settings.description
+  elsif page.metafields.custom.excerpt.value != blank
+    assign description = page.metafields.custom.excerpt.value
+  else
+    assign description = page.content | strip_html | strip_newlines | truncatewords: 22
+  endif
+-%}
+<article class="ml-card ml-card--page{% if image == blank %} ml-card--no-media{% endif %}">
+  {%- if image != blank -%}
+    <div class="ml-card__media ml-card__media--landscape">
+      {{
+        image
+        | image_url: width: 1200
+        | image_tag:
+          widths: '240, 360, 480, 640, 800, 1000, 1200',
+          sizes: sizes,
+          loading: loading,
+          alt: image.alt | default: page.title,
+          class: 'ml-card__img'
+      }}
+    </div>
+  {%- endif -%}
+  <div class="ml-card__body">
+    <h3 class="ml-card__title">
+      <a class="ml-card__link" href="{{ page.url }}">{{ page.title | escape }}</a>
+    </h3>
+    {%- if show_description and description != blank -%}
+      <p class="ml-card__text">{{ description | escape }}</p>
+    {%- endif -%}
+    <span class="ml-card__more" aria-hidden="true">Read more →</span>
+  </div>
+</article>

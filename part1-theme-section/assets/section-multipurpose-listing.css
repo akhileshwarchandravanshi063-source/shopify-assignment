@@ -1,0 +1,288 @@
+/* ==========================================================================
+   Multipurpose listing section
+   All rules are scoped under .ml / .ml-card. Per-instance values come from
+   CSS custom properties set inline on each <multipurpose-listing> element,
+   so multiple instances on one page never clash.
+   ========================================================================== */
+
+.ml {
+  display: block;
+  background: var(--ml-bg, #fff);
+  color: var(--ml-text, #1a1a1a);
+  padding-block: var(--ml-pad-top, 40px) var(--ml-pad-bottom, 40px);
+  /* Guarantee the section never causes page-level horizontal overflow. */
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.ml__inner {
+  /* Falls back gracefully if the theme has no .page-width utility. */
+  max-width: var(--page-width, 1200px);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  min-width: 0;
+}
+
+@media (min-width: 750px) {
+  .ml__inner { padding-inline: 2rem; }
+}
+
+.ml__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.ml__heading {
+  margin: 0;
+  font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+  line-height: 1.2;
+  color: inherit;
+}
+
+.ml__subheading {
+  margin-top: 0.35rem;
+  opacity: 0.8;
+  max-width: 60ch;
+}
+.ml__subheading > :first-child { margin-top: 0; }
+.ml__subheading > :last-child { margin-bottom: 0; }
+
+.ml__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.ml__view-all {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- Navigation arrows ------------------------------------------------- */
+.ml__nav { display: flex; gap: 0.5rem; }
+.ml__nav[hidden] { display: none; }
+
+.ml__arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;          /* 44px touch target */
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.ml__arrow:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.ml__arrow:disabled { opacity: 0.3; cursor: not-allowed; }
+.ml__arrow:focus-visible,
+.ml__track:focus-visible,
+.ml-card__link:focus-visible,
+.ml__view-all:focus-visible,
+.ml__cta:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---- Track ------------------------------------------------------------- */
+.ml__viewport { min-width: 0; }
+
+.ml__track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--ml-gap-mobile, 12px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 750px) {
+  .ml__track {
+    gap: var(--ml-gap, 16px);
+    grid-template-columns: repeat(var(--ml-per-row-tablet, 3), minmax(0, 1fr));
+  }
+}
+@media (min-width: 990px) {
+  .ml__track { grid-template-columns: repeat(var(--ml-per-row, 4), minmax(0, 1fr)); }
+}
+
+/* Slider mode: single horizontal row with native scroll + snap. */
+.ml--slider .ml__track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  /* Room for focus outlines / shadows without clipping */
+  padding-block: 4px;
+  scroll-padding-inline: 0;
+}
+.ml--slider .ml__track::-webkit-scrollbar { display: none; }
+
+.ml--slider .ml__item {
+  flex: 0 0 calc((100% - var(--ml-gap-mobile) * (var(--ml-per-view-mobile) - 1)) / var(--ml-per-view-mobile));
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@media (min-width: 750px) {
+  .ml--slider .ml__item {
+    flex-basis: calc((100% - var(--ml-gap) * (var(--ml-per-row-tablet) - 1)) / var(--ml-per-row-tablet));
+  }
+}
+@media (min-width: 990px) {
+  .ml--slider .ml__item {
+    flex-basis: calc((100% - var(--ml-gap) * (var(--ml-per-row) - 1)) / var(--ml-per-row));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml--slider .ml__track { scroll-behavior: auto; }
+  .ml-card__img { transition: none !important; }
+}
+
+/* ---- Card -------------------------------------------------------------- */
+.ml__item { display: flex; min-width: 0; }
+
+.ml-card {
+  position: relative;          /* anchor for the stretched link */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--ml-card-bg, #f6f6f4);
+  border-radius: 8px;
+  overflow: hidden;
+  color: inherit;
+}
+
+.ml-card__media {
+  position: relative;
+  aspect-ratio: var(--ml-ratio, 4 / 5);
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.ml-card__media--landscape { aspect-ratio: 16 / 9; }
+
+.ml-card__img,
+.ml-card__placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ml-card__placeholder { fill: currentColor; opacity: 0.25; }
+.ml-card__img { transition: transform 0.4s ease; }
+.ml-card:hover .ml-card__img { transform: scale(1.03); }
+
+.ml-card__badge {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  inset-inline-start: 0.6rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #1a1a1a;
+  color: #fff;
+}
+.ml-card__badge--sale { background: #b3261e; }
+
+.ml-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 0.9rem 1rem;
+  flex: 1;
+}
+.ml-card--no-media .ml-card__body { padding-block: 1.25rem; justify-content: center; }
+
+.ml-card__eyebrow,
+.ml-card__meta {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.ml-card__title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ml-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+/* Whole card clickable without nesting interactive elements. */
+.ml-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.ml-card:hover .ml-card__link { text-decoration: underline; text-underline-offset: 0.2em; }
+
+.ml-card__text {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ml-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: auto;
+  font-weight: 600;
+}
+.ml-card__price-current--sale { color: #b3261e; }
+.ml-card__price-compare { font-weight: 400; opacity: 0.6; }
+
+.ml-card__more { margin-top: auto; font-size: 0.85rem; font-weight: 600; }
+
+.ml-card--sold-out .ml-card__img { opacity: 0.65; }
+
+/* ---- CTA / misc -------------------------------------------------------- */
+.ml__cta-wrap { margin-top: 1.5rem; text-align: center; }
+.ml__cta {
+  display: inline-block;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999px;
+  background: var(--ml-text, #1a1a1a);
+  color: var(--ml-bg, #fff);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.ml__empty {
+  padding: 2rem;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.ml__visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

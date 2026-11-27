@@ -1,0 +1,17 @@
+{
+  "headers": {
+    "X-Shopify-Topic": "discounts/update",
+    "X-Shopify-Shop-Domain": "demo-apparel-in.myshopify.com",
+    "X-Shopify-Hmac-Sha256": "<redacted>",
+    "X-Shopify-Webhook-Id": "<uuid>",
+    "X-Shopify-Event-Id": "<uuid>",
+    "X-Shopify-API-Version": "2026-10"
+  },
+  "body": {
+    "admin_graphql_api_id": "gid://shopify/DiscountCodeNode/9901",
+    "title": "DIWALI20",
+    "status": "EXPIRED",
+    "created_at": "2026-11-27T18:07:45+05:30",
+    "updated_at": "2026-11-27T19:07:45+05:30"
+  }
+}
