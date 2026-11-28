@@ -21,6 +21,12 @@ cd part3-audit-log && npm install && npm test
 cp .env.example .env   # npm run gen-key → ENCRYPTION_KEY; set admin key + CI secret
 npm start              # then, in another terminal: npm run simulate → open http://localhost:4000
 ```
+### Run everything live against the dev store (one command)
+```bash
+./live-demo.sh
+```
+Once both `.env` files are filled in, this starts the Part 2 API (`:3000`) and the Part 3 dashboard (`:4000`), and opens a Cloudflare quick tunnel for each. It also removes stale webhook subscriptions, registers the Part 2 `products/update` webhook again, and reconnects the store to Part 3 at the new tunnel URLs. It needs Node 22+ and `cloudflared`. Press Ctrl+C to stop everything.
+
 Part 1 has no build step. Copy `sections/`, `snippets/`, and `assets/` into an OS 2.0 theme (developed against Dawn).
 
 ## Scopes summary
