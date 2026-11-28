@@ -13,6 +13,11 @@
 {%- endcomment -%}
 {%- liquid
   assign image = block.settings.image | default: page.metafields.custom.featured_image.value
+  comment
+    Resolve the alt text before image_tag: a filter inside image_tag's argument
+    list would end the argument list early, so later arguments would be lost.
+  endcomment
+  assign img_alt = image.alt | default: page.title
   assign loading = 'lazy'
   if lazy == false
     assign loading = 'eager'
@@ -22,7 +27,7 @@
   elsif page.metafields.custom.excerpt.value != blank
     assign description = page.metafields.custom.excerpt.value
   else
-    assign description = page.content | strip_html | strip_newlines | truncatewords: 22
+    assign description = page.content | replace: '</p>', ' </p>' | replace: '<br', ' <br' | replace: '</li>', ' </li>' | strip_html | strip_newlines | truncatewords: 22
   endif
 -%}
 <article class="ml-card ml-card--page{% if image == blank %} ml-card--no-media{% endif %}">
@@ -35,7 +40,7 @@
           widths: '240, 360, 480, 640, 800, 1000, 1200',
           sizes: sizes,
           loading: loading,
-          alt: image.alt | default: page.title,
+          alt: img_alt,
           class: 'ml-card__img'
       }}
     </div>

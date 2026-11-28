@@ -7,6 +7,11 @@
 {%- endcomment -%}
 {%- liquid
   assign image = collection.featured_image | default: collection.products.first.featured_image
+  comment
+    Resolve the alt text before image_tag: a filter inside image_tag's argument
+    list would end the argument list early, so later arguments would be lost.
+  endcomment
+  assign img_alt = image.alt | default: collection.title
   assign loading = 'lazy'
   if lazy == false
     assign loading = 'eager'
@@ -28,7 +33,7 @@
           widths: '240, 360, 480, 640, 800, 1000, 1200',
           sizes: sizes,
           loading: loading,
-          alt: image.alt | default: collection.title,
+          alt: img_alt,
           class: 'ml-card__img'
       }}
     {%- else -%}

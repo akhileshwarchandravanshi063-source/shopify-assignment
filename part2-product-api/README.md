@@ -29,6 +29,8 @@ npm install
 ```
 If you already have an offline Admin API token, set `SHOPIFY_ADMIN_ACCESS_TOKEN` instead of client id/secret.
 
+**Stores with more than one location:** when `SHOPIFY_DEFAULT_LOCATION_ID` is unset, the API uses the first active location that Shopify returns. Shopify stocks new variants only at the store's default location, which may be a different one. A store generated with test data, for example, has both "Shop location" and "My Custom Location". In that case the first inventory set targets a location where the item is not stocked, and the following compare-and-swap update fails with `CHANGE_FROM_QUANTITY_STALE`. Set `SHOPIFY_DEFAULT_LOCATION_ID` to the location's GID (`gid://shopify/Location/…`) to avoid this.
+
 ## 3. Run
 ```bash
 npm start            # http://localhost:3000  (GET /health)

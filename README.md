@@ -35,7 +35,11 @@ Part 1 has no build step. Copy `sections/`, `snippets/`, and `assets/` into an O
 - Logs redact tokens, secrets, HMACs, and PII-like fields. Tests assert that secrets never appear in log output.
 - Part 3 encrypts store credentials at rest and never returns them from its API.
 
-## What still needs the live store (cannot be produced without your credentials)
-- **Part 1:** screenshots or a recording of the four content types and responsive views in your store. Also create and populate the two metafields (see `part1-theme-section/docs/ADMIN_AND_METAFIELDS.md`).
-- **Part 2:** run `npm run smoke` against the dev store, and register the webhook through a tunnel.
-- **Part 3:** connect the dev store, and record the flow "change in Shopify Admin → row in the dashboard".
+## Verified against a live development store (28 Nov 2026)
+- **Part 1:** the section, its four snippets and both assets are installed in the dev store's live theme. All four content types are on the home page: products, collections, blog articles (News), and pages (About, Contact, Shipping). The metafield definitions `custom.material` (product) and `custom.tagline` (collection) were created and populated on a test product and collection with `npm run metafields:setup`. Screenshots are in `part1-theme-section/docs/screenshots/`.
+- **Part 2:** `npm run smoke` passed against the dev store:
+  - `POST /api/products` returned 201, with stock S=5 and M=3.
+  - `PUT /api/products/:id` returned 200: price 499 → 449, inventory set to 12, and adjusted by −1.
+  - `GET /api/products` returned 200 for both cursor pages.
+  - The `products/update` webhook was registered through a Cloudflare tunnel. A title edit in Admin was HMAC-verified and recorded (`webhook.recorded`, outcome `applied`).
+- **Part 3:** the dev store was connected through `POST /api/stores/connect` (`verified: true`, 12 webhook topics `ok`). A price edit, a collection create and a discount create made in Shopify Admin each appeared in the dashboard within about 2 s. The price change shows its before/after values; the first edit of a product with no stored snapshot is labelled "previous values unknown".
