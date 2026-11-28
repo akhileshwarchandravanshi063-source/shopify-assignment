@@ -49,3 +49,6 @@ Part 1 has no build step. Copy `sections/`, `snippets/`, and `assets/` into an O
   - `GET /api/products` returned 200 for both cursor pages.
   - The `products/update` webhook was registered through a Cloudflare tunnel. A title edit in Admin was HMAC-verified and recorded (`webhook.recorded`, outcome `applied`).
 - **Part 3:** the dev store was connected through `POST /api/stores/connect` (`verified: true`, 12 webhook topics `ok`). A price edit, a collection create and a discount create made in Shopify Admin each appeared in the dashboard within about 2 s. The price change shows its before/after values; the first edit of a product with no stored snapshot is labelled "previous values unknown".
+
+
+Demonstrated Video Drive Link :https://drive.google.com/file/d/1ULlWDY63kZAXbEAwiMvd1ZZ2tS82uluH/view?usp=sharing
